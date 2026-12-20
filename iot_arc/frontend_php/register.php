@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     $full_name = $conn->real_escape_string($_POST['full_name']);
     $username = $conn->real_escape_string($_POST['username']);
-    $password = $_POST['password'];  // Plain text (matching your login)
+    $password = $_POST['password'];  // Plain text (matching w login)
     $role = 'viewer';  // Default role for new users
     
     // Check if username already exists
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($check && $check->num_rows > 0) {
         $error = "Username already exists! Please choose another.";
     } else {
-        // Insert new user (plain text password - matching your login system)
+        // Insert new user (plain text password - matching w login system)
         $insert = $conn->query("INSERT INTO users (full_name, username, password, role) 
                                 VALUES ('$full_name', '$username', '$password', '$role')");
         
