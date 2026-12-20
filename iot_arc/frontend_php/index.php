@@ -34,7 +34,7 @@ $stats = $stats_result->fetch_assoc();          // take results from db, send ba
 $alerts_query = "
     SELECT * FROM alerts 
     WHERE is_resolved = FALSE 
-    ORDER BY FIELD(severity, 'Critical', 'Warning', 'Info'), created_at DESC        -- within the same severity, newest first
+    ORDER BY FIELD(severity, 'Critical', 'Warning', 'Info'), created_at DESC        /* within the same severity, newest first*/
     LIMIT 10
 ";
 $alerts_result = $conn->query($alerts_query);   //send to db    
