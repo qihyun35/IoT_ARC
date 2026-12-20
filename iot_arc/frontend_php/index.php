@@ -12,31 +12,32 @@ if ($conn->connect_error) {
     die("Database connection failed: " . $conn->connect_error);
 }
 
-// Get statistics
+// Get statistics from db
 $stats_query = "
     SELECT 
-        COUNT(DISTINCT d.mac_address) as total,
-        SUM(CASE WHEN a.mac_address IS NOT NULL THEN 1 ELSE 0 END) as authorized,
-        SUM(CASE WHEN a.mac_address IS NULL THEN 1 ELSE 0 END) as shadow,
-        ROUND(AVG(r.nhs_score), 1) as avg_nhs
+      
+        COUNT(DISTINCT d.mac_address) as total,                                            /*total number of devices*/
+        SUM(CASE WHEN a.mac_address IS NOT NULL THEN 1 ELSE 0 END) as authorized,         /*devices in whitelist*/
+        SUM(CASE WHEN a.mac_address IS NULL THEN 1 ELSE 0 END) as shadow,                /*shadow iot devices*/
+        ROUND(AVG(r.nhs_score), 1) as avg_nhs           
     FROM detected_devices d
     LEFT JOIN authorized_devices a ON d.mac_address = a.mac_address
     LEFT JOIN risk_logs r ON r.id = (
         SELECT MAX(r2.id) FROM risk_logs r2 WHERE r2.device_mac = d.mac_address
     )
-          WHERE d.last_seen > NOW() - INTERVAL 5 MINUTE
-";
-$stats_result = $conn->query($stats_query);
-$stats = $stats_result->fetch_assoc();
+          WHERE d.last_seen > NOW() - INTERVAL 5 MINUTE         /*dashboard shows devices observed within the last 5mins (to show current states)*/
+"; 
+$stats_result = $conn->query($stats_query);      // send the query to db
+$stats = $stats_result->fetch_assoc();          // take results from db, send back here
 
 // Get unresolved alerts
 $alerts_query = "
     SELECT * FROM alerts 
     WHERE is_resolved = FALSE 
-    ORDER BY FIELD(severity, 'Critical', 'Warning', 'Info'), created_at DESC 
+    ORDER BY FIELD(severity, 'Critical', 'Warning', 'Info'), created_at DESC        -- within the same severity, newest first
     LIMIT 10
 ";
-$alerts_result = $conn->query($alerts_query);
+$alerts_result = $conn->query($alerts_query);   //send to db    
 
 // Get all detected devices with correct status
 $devices_query = "
@@ -54,8 +55,8 @@ $devices_query = "
         d.open_ports,
         a.device_name,
         a.device_type,
-        COALESCE(r.nhs_score, 0) as nhs_score,
-        COALESCE(r.risk_level, 'Unknown') as risk_level
+        COALESCE(r.nhs_score, 0) as nhs_score,                   /*shows 0 if null*/
+        COALESCE(r.risk_level, 'Unknown') as risk_level          /*shows unknown if null*/
     FROM detected_devices d
     LEFT JOIN authorized_devices a ON d.mac_address = a.mac_address
     LEFT JOIN risk_logs r ON r.id = (
@@ -209,7 +210,7 @@ $devices_result = $conn->query($devices_query);
         </div>
 
         <div class="footer">
-            <p>IoT Compliance Framework | NIST SP 800-100 Aligned | NHS = Network Health Score (0-100%)</p>            <p>ESP32 Sensor | Python Backend | MySQL Database | PHP Dashboard</p>
+            <p>IoT Compliance Framework | NIST SP 800-100 Aligned </p>
         </div>
     </div>
 
@@ -224,7 +225,7 @@ $devices_result = $conn->query($devices_query);
             data: {
                 datasets: [{
                     data: [nhsValue, 100 - nhsValue],
-                    backgroundColor: [gaugeColor, '#e2e8f0'],
+                    backgroundColor: [gaugeColor, '#1b3454'],
                     borderWidth: 0,
                     circumference: 180,
                     rotation: 270,
