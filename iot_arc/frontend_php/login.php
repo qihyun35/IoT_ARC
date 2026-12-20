@@ -14,9 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $password = $_POST['password'];
 
     $conn = new mysqli("localhost", "root", "", "iot_compliance");
-    // Prepared statement: input can never change the SQL (stops SQL injection)
-    $stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");
-    $stmt->bind_param("ss", $username, $password);
+    $stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");    // ? stops SQL injection (separate input from sql)
+    $stmt->bind_param("ss", $username, $password);      //? will be replaced with input name &passw (both ss-strings)
     $stmt->execute();
     $result = $stmt->get_result();
 
@@ -24,7 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $user = $result->fetch_assoc();
         $_SESSION['logged_in'] = true;
         $_SESSION['username'] = $user['username'];
-        // ... keep your other $_SESSION lines exactly as they were ...
         $stmt->close();
         header("Location: index.php");
         exit();
