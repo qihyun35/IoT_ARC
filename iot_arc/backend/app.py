@@ -188,7 +188,7 @@ def scan_done():            # called once after a full scan finishes
             FROM detected_devices d
             LEFT JOIN risk_logs r ON r.id = (SELECT id FROM risk_logs WHERE device_mac = d.mac_address
                                              ORDER BY created_at DESC, id DESC LIMIT 1)
-            WHERE d.last_seen > NOW() - INTERVAL 10 MINUTE              /* only count devices seen in the last 10 minutes */
+            WHERE d.last_seen > NOW() - INTERVAL 5 MINUTE              /* only count devices seen in the last 5 minutes */
         """)
         found, shadow, avg = cursor.fetchone()
         cursor.execute("INSERT INTO scan_logs (devices_found, shadow_found, avg_nhs) VALUES (%s,%s,%s)",
