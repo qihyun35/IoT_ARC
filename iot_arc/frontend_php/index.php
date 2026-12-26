@@ -32,9 +32,11 @@ $stats = $stats_result->fetch_assoc();          // take results from db, send ba
 
 // Get unresolved alerts
 $alerts_query = "
-    SELECT * FROM alerts 
-    WHERE is_resolved = FALSE 
-    ORDER BY FIELD(severity, 'Critical', 'Warning', 'Info'), created_at DESC        /* within the same severity, newest first*/
+    SELECT a.*, d.last_seen FROM alerts a                                    /* get all columns from the alerts table*/
+    JOIN detected_devices d ON d.mac_address = a.device_mac     /* match each alert to its device by MAC address */
+    WHERE a.is_resolved = FALSE                                 /* only show alerts that are still open*/
+      AND d.last_seen > NOW() - INTERVAL 5 MINUTE
+    ORDER BY FIELD(a.severity, 'Critical', 'Warning', 'Info'), d.last_seen DESC
     LIMIT 10
 ";
 $alerts_result = $conn->query($alerts_query);   //send to db    
@@ -146,7 +148,7 @@ $devices_result = $conn->query($devices_query);
             <div class="alert alert-<?= $alert['severity'] ?>">
                 <strong><?= $alert['alert_type'] ?></strong><br>
                 <?= htmlspecialchars($alert['message']) ?><br>
-                <small><?= $alert['created_at'] ?></small>
+                <small><?= $alert['last_seen'] ?></small>
             </div>
             <?php endwhile; ?>
         </div>
