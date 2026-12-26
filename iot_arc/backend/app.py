@@ -15,7 +15,7 @@ app = Flask(__name__)
 CORS(app)
 
 def get_db():
-    return mysql.connector.connect(**DB_CONFIG) #rewrite line 14-20
+    return mysql.connector.connect(**DB_CONFIG) #rewrite line 7-11
 
 
 # NHS = 100 - (OP + WS + UD)
